@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SYNTH — Professional Web Synthesizer</title>
+<style>
+:root {
+  --bg: #09090f;
+  --panel-bg: #0f0f1a;
+  --panel-bg2: #13131f;
+  --panel-border: #1e1e32;
+  --accent: #7c3aed;
+  --accent2: #6d28d9;
+  --accent-light: #a78bfa;
+  --accent-glow: rgba(124,58,237,0.35);
+  --text: #c4c4dc;
+  --text-dim: #5a5a7a;
+  --text-bright: #e8e8f8;
+  --knob-track: #1e1e30;
+  --knob-fill: #7c3aed;
+  --waveform-active: #7c3aed;
+  --waveform-bg: #1a1a2e;
+  --key-white: #dcdce8;
+  --key-black: #16162a;
+  --key-active: #9f5ff8;
+  --header-bg: #07070e;
+  --on-color: #22c55e;
+  --off-color: #3f3f5a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  min-height: 100vh;
+  user-select: none;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* ── HEADER ── */
+#header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--header-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 8px 16px;
+}
+
+#logo {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: var(--accent-light);
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#logo .logo-icon {
+  color: var(--accent);
+  font-size: 22px;
+}
+
+#preset-area {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 8px;
+}
+
+#preset-area label {
+  color: var(--text-dim);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+#preset-select {
+  background: var(--panel-bg2);
+  border: 1px solid var(--panel-border);
+  color: var(--text);
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  outline: none;
+  min-width: 140px;
+}
+
+#preset-select:focus { border-color: var(--accent); }
+
+#save-preset-btn {
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent-light);
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.15s;
+}
+
+#save-preset-btn:hover { background: var(--accent); color: white; }
+
+#master-area {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#panic-btn {
+  background: transparent;
+  border: 1px solid #ef4444;
+  color: #ef4444;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.15s;
+}
+
+#panic-btn:hover { background: #ef4444; color: white; }
+
+/* ── PANELS ── */
+.panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.panel-title {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/* ── OSC SECTION ── */
+#osc-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.osc-panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.osc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.osc-title {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.osc-toggle {
+  padding: 3px 10px;
+  border-radius: 3px;
+  border: 1px solid var(--off-color);
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-transform: uppercase;
+}
+
+.osc-toggle.active {
+  border-color: var(--on-color);
+  color: var(--on-color);
+  background: rgba(34,197,94,0.1);
+}
+
+/* ── WAVEFORM BUTTONS ── */
+.waveform-row {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.wave-btn {
+  flex: 1;
+  padding: 6px 4px;
+  background: var(--waveform-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transition: all 0.15s;
+}
+
+.wave-btn svg {
+  width: 36px;
+  height: 18px;
+  overflow: visible;
+}
+
+.wave-btn svg path {
+  stroke: var(--text-dim);
+  stroke-width: 1.5;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wave-btn span {
+  font-size: 8px;
+  color: var(--text-dim);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.wave-btn:hover {
+  border-color: var(--accent);
+}
+
+.wave-btn.active {
+  background: rgba(124,58,237,0.15);
+  border-color: var(--accent);
+}
+
+.wave-btn.active svg path { stroke: var(--accent-light); }
+.wave-btn.active span { color: var(--accent-light); }
+
+/* ── KNOB ROW ── */
+.knob-row {
+  display: flex;
+  gap: 4px;
+  justify-content: space-around;
+}
+
+/* ── KNOB ── */
+.knob-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: ns-resize;
+  position: relative;
+}
+
+.knob-wrap svg {
+  display: block;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+}
+
+.knob-label {
+  font-size: 9px;
+  color: var(--text-dim);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.knob-value {
+  font-size: 9px;
+  color: var(--accent-light);
+  text-align: center;
+  min-height: 12px;
+  font-weight: 600;
+}
+
+/* ── FX SECTION ── */
+#fx-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+/* ── FILTER TYPE ── */
+.filter-types {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.filter-type-btn {
+  flex: 1;
+  padding: 5px;
+  background: var(--waveform-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  color: var(--text-dim);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-transform: uppercase;
+}
+
+.filter-type-btn:hover { border-color: var(--accent); }
+
+.filter-type-btn.active {
+  background: rgba(124,58,237,0.15);
+  border-color: var(--accent);
+  color: var(--accent-light);
+}
+
+/* ── SCOPE ── */
+#scope-panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#scope-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+#scope-title {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+#scope-canvas {
+  width: 100%;
+  height: 90px;
+  background: #07070e;
+  border-radius: 4px;
+  border: 1px solid var(--panel-border);
+  display: block;
+}
+
+/* ── KEYBOARD ── */
+#keyboard-section {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#keyboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+#kb-title {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+#kb-hint {
+  font-size: 9px;
+  color: var(--text-dim);
+  letter-spacing: 0.5px;
+}
+
+#keyboard {
+  height: 100px;
+  display: flex;
+  justify-content: center;
+  touch-action: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+#kb-inner {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  height: 96px;
+}
+
+.key-white {
+  position: relative;
+  width: 38px;
+  height: 96px;
+  background: linear-gradient(to bottom, #c8c8dc 0%, var(--key-white) 30%, #e8e8f4 100%);
+  border: 1px solid #888;
+  border-radius: 0 0 5px 5px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 6px;
+  transition: background 0.05s;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+.key-white .key-label {
+  font-size: 8px;
+  color: #888;
+  font-weight: 500;
+}
+
+.key-white .kb-hint {
+  font-size: 7px;
+  color: #aaa;
+  margin-top: 2px;
+  font-weight: 600;
+}
+
+.key-white.active, .key-white:active {
+  background: linear-gradient(to bottom, var(--key-active) 0%, #b085f5 100%);
+}
+
+.key-white.active .key-label,
+.key-white.active .kb-hint { color: white; }
+
+.key-black {
+  position: absolute;
+  top: 0;
+  width: 24px;
+  height: 60px;
+  background: linear-gradient(to bottom, #2a2a40 0%, var(--key-black) 40%);
+  border: 1px solid #000;
+  border-radius: 0 0 4px 4px;
+  cursor: pointer;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 5px;
+  transition: background 0.05s;
+}
+
+.key-black .key-label {
+  font-size: 7px;
+  color: #555;
+}
+
+.key-black .kb-hint {
+  font-size: 6px;
+  color: #666;
+  font-weight: 600;
+  margin-top: 1px;
+}
+
+.key-black.active, .key-black:active {
+  background: linear-gradient(to bottom, var(--key-active) 0%, #7c3aed 100%);
+}
+
+.key-black.active .key-label,
+.key-black.active .kb-hint { color: rgba(255,255,255,0.8); }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--panel-border); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <header id="header">
+    <div id="logo">
+      <span class="logo-icon">◈</span>
+      SYNTH
+    </div>
+    <div id="preset-area">
+      <label>PRESET</label>
+      <select id="preset-select"></select>
+      <button id="save-preset-btn">SAVE</button>
+    </div>
+    <div id="master-area">
+      <div id="master-vol-knob"></div>
+      <button id="panic-btn">PANIC</button>
+    </div>
+  </header>
+
+  <!-- OSCILLATORS -->
+  <div id="osc-section">
+    <div class="osc-panel" id="osc1-panel">
+      <div class="osc-header">
+        <span class="osc-title">Oscillator 1</span>
+        <button class="osc-toggle active" id="osc1-toggle">ON</button>
+      </div>
+      <div class="waveform-row" id="osc1-waves"></div>
+      <div class="knob-row" id="osc1-knobs"></div>
+    </div>
+    <div class="osc-panel" id="osc2-panel">
+      <div class="osc-header">
+        <span class="osc-title">Oscillator 2</span>
+        <button class="osc-toggle" id="osc2-toggle">OFF</button>
+      </div>
+      <div class="waveform-row" id="osc2-waves"></div>
+      <div class="knob-row" id="osc2-knobs"></div>
+    </div>
+  </div>
+
+  <!-- FILTER + ADSR -->
+  <div id="fx-section">
+    <div class="panel" id="filter-panel">
+      <div class="panel-header">
+        <span class="panel-title">Filter</span>
+      </div>
+      <div class="filter-types" id="filter-types"></div>
+      <div class="knob-row" id="filter-knobs"></div>
+    </div>
+    <div class="panel" id="adsr-panel">
+      <div class="panel-header">
+        <span class="panel-title">Envelope</span>
+      </div>
+      <div class="knob-row" id="adsr-knobs"></div>
+    </div>
+  </div>
+
+  <!-- OSCILLOSCOPE -->
+  <div id="scope-panel">
+    <div id="scope-header">
+      <span id="scope-title">Oscilloscope</span>
+    </div>
+    <canvas id="scope-canvas"></canvas>
+  </div>
+
+  <!-- KEYBOARD -->
+  <div id="keyboard-section">
+    <div id="keyboard-header">
+      <span id="kb-title">Keyboard</span>
+      <span id="kb-hint">A–J · W E T Y U = black keys</span>
+    </div>
+    <div id="keyboard"></div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+const synthState = {
+  osc1: { enabled: true,  waveform: 'sawtooth', octave: 0, semi: 0, detune: 0,  volume: 80 },
+  osc2: { enabled: false, waveform: 'sawtooth', octave: 0, semi: 0, detune: 7,  volume: 60 },
+  filter: { type: 'lowpass', cutoff: 0.4, resonance: 5, envAmount: 0.3 },
+  adsr:   { attack: 0.01, decay: 0.25, sustain: 0.6, release: 0.4 },
+  master: { volume: 0.75 },
+};
+
+const PRESETS = {
+  'Techno Bass': {
+    osc1: { enabled: true,  waveform: 'sawtooth', octave: -1, semi: 0,  detune: 0,   volume: 90 },
+    osc2: { enabled: true,  waveform: 'square',   octave: -1, semi: 0,  detune: 8,   volume: 50 },
+    filter: { type: 'lowpass', cutoff: 0.22, resonance: 18, envAmount: 0.72 },
+    adsr:   { attack: 0.005, decay: 0.22, sustain: 0.15, release: 0.25 },
+    master: { volume: 0.80 },
+  },
+  'Acid Bass': {
+    osc1: { enabled: true,  waveform: 'sawtooth', octave: -1, semi: 0,  detune: 0,   volume: 100 },
+    osc2: { enabled: false, waveform: 'sawtooth', octave: -1, semi: 0,  detune: 0,   volume: 60 },
+    filter: { type: 'lowpass', cutoff: 0.18, resonance: 26, envAmount: 0.88 },
+    adsr:   { attack: 0.005, decay: 0.14, sustain: 0.08, release: 0.18 },
+    master: { volume: 0.80 },
+  },
+  'Lead Synth': {
+    osc1: { enabled: true,  waveform: 'sawtooth', octave: 0, semi: 0,  detune: 0,   volume: 80 },
+    osc2: { enabled: true,  waveform: 'sawtooth', octave: 0, semi: 0,  detune: 7,   volume: 65 },
+    filter: { type: 'lowpass', cutoff: 0.72, resonance: 7,  envAmount: 0.18 },
+    adsr:   { attack: 0.01, decay: 0.2, sustain: 0.72, release: 0.3 },
+    master: { volume: 0.78 },
+  },
+  'Pad': {
+    osc1: { enabled: true,  waveform: 'triangle', octave: 0, semi: 0,  detune: 14,  volume: 80 },
+    osc2: { enabled: true,  waveform: 'sine',     octave: 1, semi: 7,  detune: -12, volume: 55 },
+    filter: { type: 'lowpass', cutoff: 0.55, resonance: 2,  envAmount: 0.10 },
+    adsr:   { attack: 0.9, decay: 0.5, sustain: 0.82, release: 1.8 },
+    master: { volume: 0.72 },
+  },
+  'Pluck': {
+    osc1: { enabled: true,  waveform: 'square',   octave: 0, semi: 0,  detune: 0,   volume: 100 },
+    osc2: { enabled: false, waveform: 'sine',     octave: 0, semi: 0,  detune: 0,   volume: 50 },
+    filter: { type: 'lowpass', cutoff: 0.82, resonance: 4,  envAmount: 0.92 },
+    adsr:   { attack: 0.002, decay: 0.18, sustain: 0.0, release: 0.28 },
+    master: { volume: 0.78 },
+  },
+};
+
+// ═══════════════════════════════════════════════════════════
+// AUDIO ENGINE
+// ═══════════════════════════════════════════════════════════
+let audioCtx = null;
+let filter = null;
+let masterGain = null;
+let analyser = null;
+let currentVoice = null;
+let currentMidiNote = null;
+
+function initAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  filter = audioCtx.createBiquadFilter();
+  filter.type = synthState.filter.type;
+  filter.frequency.value = normToFreq(synthState.filter.cutoff);
+  filter.Q.value = synthState.filter.resonance;
+
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = synthState.master.volume;
+
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 2048;
+  analyser.smoothingTimeConstant = 0.6;
+
+  filter.connect(masterGain);
+  masterGain.connect(analyser);
+  analyser.connect(audioCtx.destination);
+}
+
+function normToFreq(t) {
+  return 20 * Math.pow(1000, t);
+}
+
+function freqToNorm(f) {
+  return Math.log(f / 20) / Math.log(1000);
+}
+
+function midiToFreq(midi) {
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+function noteOn(midiNote) {
+  initAudio();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+
+  stopCurrentNote(true);
+
+  const ctx = audioCtx;
+  const now = ctx.currentTime;
+  const freq = midiToFreq(midiNote);
+  const { attack, decay, sustain, release } = synthState.adsr;
+
+  const ampGain = ctx.createGain();
+  ampGain.gain.setValueAtTime(0.0001, now);
+  ampGain.gain.linearRampToValueAtTime(1, now + attack);
+  ampGain.gain.linearRampToValueAtTime(Math.max(0.0001, sustain), now + attack + decay);
+
+  const oscillators = [];
+
+  [synthState.osc1, synthState.osc2].forEach((oscState) => {
+    if (!oscState.enabled) return;
+    const osc = ctx.createOscillator();
+    const oscGain = ctx.createGain();
+    osc.type = oscState.waveform;
+    const noteFreq = freq * Math.pow(2, oscState.octave + oscState.semi / 12);
+    osc.frequency.setValueAtTime(noteFreq, now);
+    osc.detune.setValueAtTime(oscState.detune, now);
+    oscGain.gain.setValueAtTime(oscState.volume / 100, now);
+    osc.connect(oscGain);
+    oscGain.connect(ampGain);
+    osc.start(now);
+    oscillators.push({ osc, oscGain });
+  });
+
+  if (oscillators.length === 0) return;
+
+  ampGain.connect(filter);
+
+  // Filter envelope
+  const baseCutoff = normToFreq(synthState.filter.cutoff);
+  const envAmt = synthState.filter.envAmount;
+  const peakCutoff = Math.min(20000, baseCutoff * Math.pow(100, envAmt));
+  const sustainCutoff = baseCutoff + (peakCutoff - baseCutoff) * sustain;
+
+  filter.frequency.cancelScheduledValues(now);
+  filter.frequency.setValueAtTime(baseCutoff, now);
+  filter.frequency.linearRampToValueAtTime(peakCutoff, now + attack);
+  filter.frequency.linearRampToValueAtTime(sustainCutoff, now + attack + decay);
+
+  currentVoice = { oscillators, ampGain, startTime: now };
+  currentMidiNote = midiNote;
+}
+
+function noteOff() {
+  if (!currentVoice) return;
+  const ctx = audioCtx;
+  const now = ctx.currentTime;
+  const { ampGain, oscillators } = currentVoice;
+  const { release } = synthState.adsr;
+
+  ampGain.gain.cancelScheduledValues(now);
+  const currentAmp = ampGain.gain.value;
+  ampGain.gain.setValueAtTime(Math.max(0.0001, currentAmp), now);
+  ampGain.gain.linearRampToValueAtTime(0.0001, now + release);
+
+  const baseCutoff = normToFreq(synthState.filter.cutoff);
+  filter.frequency.cancelScheduledValues(now);
+  filter.frequency.setValueAtTime(filter.frequency.value, now);
+  filter.frequency.linearRampToValueAtTime(baseCutoff, now + release);
+
+  const stopTime = now + release + 0.05;
+  oscillators.forEach(({ osc }) => { try { osc.stop(stopTime); } catch (e) {} });
+
+  currentVoice = null;
+  currentMidiNote = null;
+}
+
+function stopCurrentNote(immediate) {
+  if (!currentVoice) return;
+  const ctx = audioCtx;
+  const now = ctx.currentTime;
+  const { ampGain, oscillators } = currentVoice;
+  ampGain.gain.cancelScheduledValues(now);
+  ampGain.gain.setValueAtTime(0, now);
+  oscillators.forEach(({ osc }) => { try { osc.stop(now + 0.01); } catch (e) {} });
+  currentVoice = null;
+  currentMidiNote = null;
+}
+
+function panicStop() {
+  stopCurrentNote(true);
+  if (audioCtx) {
+    const baseCutoff = normToFreq(synthState.filter.cutoff);
+    filter.frequency.cancelScheduledValues(audioCtx.currentTime);
+    filter.frequency.setValueAtTime(baseCutoff, audioCtx.currentTime);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// KNOB COMPONENT
+// ═══════════════════════════════════════════════════════════
+function createKnob(container, opts) {
+  const { min, max, value, label, log: isLog, step, unit, onChange, size = 52 } = opts;
+  let currentValue = value;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'knob-wrap';
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const S = size;
+  const C = S / 2;
+  const R = S * 0.38;
+  svg.setAttribute('width', S);
+  svg.setAttribute('height', S);
+  svg.setAttribute('viewBox', `0 0 ${S} ${S}`);
+
+  // BG circle
+  const bgCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  bgCircle.setAttribute('cx', C);
+  bgCircle.setAttribute('cy', C);
+  bgCircle.setAttribute('r', C - 2);
+  bgCircle.setAttribute('fill', '#1a1a2e');
+  bgCircle.setAttribute('stroke', '#252540');
+  bgCircle.setAttribute('stroke-width', '1');
+
+  // Track arc (full range, 270°)
+  const trackPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  trackPath.setAttribute('stroke', '#252538');
+  trackPath.setAttribute('stroke-width', '3.5');
+  trackPath.setAttribute('fill', 'none');
+  trackPath.setAttribute('stroke-linecap', 'round');
+
+  // Value arc
+  const valuePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  valuePath.setAttribute('stroke', '#7c3aed');
+  valuePath.setAttribute('stroke-width', '3.5');
+  valuePath.setAttribute('fill', 'none');
+  valuePath.setAttribute('stroke-linecap', 'round');
+
+  // Indicator dot
+  const indicator = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  indicator.setAttribute('r', '2.5');
+  indicator.setAttribute('fill', '#a78bfa');
+
+  // Center dot
+  const centerDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  centerDot.setAttribute('cx', C);
+  centerDot.setAttribute('cy', C);
+  centerDot.setAttribute('r', C * 0.28);
+  centerDot.setAttribute('fill', '#0d0d1a');
+  centerDot.setAttribute('stroke', '#2a2a48');
+  centerDot.setAttribute('stroke-width', '1');
+
+  svg.appendChild(bgCircle);
+  svg.appendChild(trackPath);
+  svg.appendChild(valuePath);
+  svg.appendChild(indicator);
+  svg.appendChild(centerDot);
+
+  const labelEl = document.createElement('div');
+  labelEl.className = 'knob-label';
+  labelEl.textContent = label;
+
+  const valueEl = document.createElement('div');
+  valueEl.className = 'knob-value';
+
+  wrap.appendChild(svg);
+  wrap.appendChild(labelEl);
+  wrap.appendChild(valueEl);
+  container.appendChild(wrap);
+
+  function getArcPath(cx, cy, r, startDeg, sweepDeg) {
+    if (sweepDeg < 0.1) return `M ${cx + r * Math.cos(startDeg * Math.PI / 180)} ${cy + r * Math.sin(startDeg * Math.PI / 180)}`;
+    const endDeg = startDeg + sweepDeg;
+    const x1 = cx + r * Math.cos(startDeg * Math.PI / 180);
+    const y1 = cy + r * Math.sin(startDeg * Math.PI / 180);
+    const x2 = cx + r * Math.cos(endDeg * Math.PI / 180);
+    const y2 = cy + r * Math.sin(endDeg * Math.PI / 180);
+    const large = sweepDeg > 180 ? 1 : 0;
+    return `M ${x1.toFixed(3)} ${y1.toFixed(3)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(3)} ${y2.toFixed(3)}`;
+  }
+
+  function valueToNorm(v) {
+    if (isLog) return Math.log(v / min) / Math.log(max / min);
+    return (v - min) / (max - min);
+  }
+
+  function normToValue(t) {
+    if (isLog) return min * Math.pow(max / min, t);
+    return min + t * (max - min);
+  }
+
+  function formatValue(v) {
+    if (unit === 'Hz') {
+      if (v >= 1000) return (v / 1000).toFixed(1) + 'kHz';
+      return Math.round(v) + 'Hz';
+    }
+    if (unit === '%') return Math.round(v) + '%';
+    if (unit === 'oct') return (v >= 0 ? '+' : '') + Math.round(v);
+    if (unit === 'semi') return (v >= 0 ? '+' : '') + Math.round(v);
+    if (unit === '¢') return (v >= 0 ? '+' : '') + Math.round(v) + '¢';
+    if (unit === 's') {
+      if (v < 0.1) return Math.round(v * 1000) + 'ms';
+      return v.toFixed(2) + 's';
+    }
+    return parseFloat(v.toFixed(2)) + '';
+  }
+
+  function updateVisual() {
+    const t = valueToNorm(currentValue);
+    // Track: 225° to 135° clockwise = start at 225, sweep 270
+    trackPath.setAttribute('d', getArcPath(C, C, R, 225, 270));
+    // Value arc
+    const sweep = t * 270;
+    if (sweep > 0.1) {
+      valuePath.setAttribute('d', getArcPath(C, C, R, 225, sweep));
+    } else {
+      valuePath.setAttribute('d', '');
+    }
+    // Indicator dot
+    const angle = (225 + sweep) * Math.PI / 180;
+    const dotR = R;
+    indicator.setAttribute('cx', (C + dotR * Math.cos(angle)).toFixed(3));
+    indicator.setAttribute('cy', (C + dotR * Math.sin(angle)).toFixed(3));
+    valueEl.textContent = formatValue(currentValue);
+  }
+
+  function setValue(v, emit = true) {
+    let clamped = Math.min(max, Math.max(min, v));
+    if (step && step > 0) clamped = Math.round(clamped / step) * step;
+    currentValue = clamped;
+    updateVisual();
+    if (emit) onChange(currentValue);
+  }
+
+  // Drag handling
+  let dragStart = null;
+
+  svg.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+    const norm = valueToNorm(currentValue);
+    dragStart = { y: e.clientY, norm };
+  });
+
+  svg.addEventListener('dblclick', () => {
+    setValue(opts.value);
+  });
+
+  document.addEventListener('mousemove', (e) => {
+    if (!dragStart) return;
+    const delta = -(e.clientY - dragStart.y);
+    const sensitivity = e.shiftKey ? 0.002 : 0.008;
+    const newNorm = Math.min(1, Math.max(0, dragStart.norm + delta * sensitivity));
+    const newVal = normToValue(newNorm);
+    setValue(newVal);
+  });
+
+  document.addEventListener('mouseup', () => { dragStart = null; });
+
+  svg.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const t = valueToNorm(currentValue);
+    const delta = e.deltaY < 0 ? 0.01 : -0.01;
+    setValue(normToValue(Math.min(1, Math.max(0, t + delta))));
+  }, { passive: false });
+
+  setValue(value, false);
+
+  return { setValue, getValue: () => currentValue };
+}
+
+// ═══════════════════════════════════════════════════════════
+// WAVEFORM BUTTONS
+// ═══════════════════════════════════════════════════════════
+const WAVEFORM_SVG = {
+  sine:     `<path d="M0,9 C5,1 10,1 18,9 C26,17 31,17 36,9" viewBox="0 0 36 18"/>`,
+  sawtooth: `<path d="M0,17 L18,1 L18,17 L36,1"/>`,
+  square:   `<path d="M0,3 H15 V15 H36 V3"/>`,
+  triangle: `<path d="M0,17 L9,1 L18,17 L27,1 L36,17"/>`,
+};
+const WAVEFORM_LABELS = { sine: 'SINE', sawtooth: 'SAW', square: 'SQR', triangle: 'TRI' };
+const WAVEFORM_TYPES = ['sine', 'sawtooth', 'square', 'triangle'];
+
+function buildWaveformRow(container, oscKey) {
+  WAVEFORM_TYPES.forEach(wt => {
+    const btn = document.createElement('button');
+    btn.className = 'wave-btn' + (synthState[oscKey].waveform === wt ? ' active' : '');
+    btn.dataset.wave = wt;
+
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 36 18');
+    svg.setAttribute('width', '36');
+    svg.setAttribute('height', '18');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    const paths = {
+      sine:     [[0,9],[5,1],[10,1],[18,9],[26,17],[31,17],[36,9]],
+      sawtooth: null,
+      square:   null,
+      triangle: null,
+    };
+    // Use polyline-style d attributes
+    const dMap = {
+      sine:     'M0,9 C5,1 10,1 18,9 C26,17 31,17 36,9',
+      sawtooth: 'M0,17 L18,1 L18,17 L36,1',
+      square:   'M0,3 H15 V15 H36 V3',
+      triangle: 'M0,17 L9,1 L18,17 L27,1 L36,17',
+    };
+    path.setAttribute('d', dMap[wt]);
+    svg.appendChild(path);
+
+    const span = document.createElement('span');
+    span.textContent = WAVEFORM_LABELS[wt];
+    btn.appendChild(svg);
+    btn.appendChild(span);
+
+    btn.addEventListener('click', () => {
+      synthState[oscKey].waveform = wt;
+      container.querySelectorAll('.wave-btn').forEach(b => b.classList.toggle('active', b.dataset.wave === wt));
+    });
+
+    container.appendChild(btn);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// UI INITIALIZATION
+// ═══════════════════════════════════════════════════════════
+const knobRefs = {};
+
+function buildOscKnobs(container, oscKey) {
+  knobRefs[oscKey] = {};
+
+  knobRefs[oscKey].octave = createKnob(container, {
+    min: -2, max: 2, value: synthState[oscKey].octave,
+    label: 'OCT', step: 1, unit: 'oct',
+    onChange: v => { synthState[oscKey].octave = Math.round(v); },
+  });
+
+  knobRefs[oscKey].semi = createKnob(container, {
+    min: -12, max: 12, value: synthState[oscKey].semi,
+    label: 'SEMI', step: 1, unit: 'semi',
+    onChange: v => { synthState[oscKey].semi = Math.round(v); },
+  });
+
+  knobRefs[oscKey].detune = createKnob(container, {
+    min: -100, max: 100, value: synthState[oscKey].detune,
+    label: 'DTNE', unit: '¢',
+    onChange: v => { synthState[oscKey].detune = v; },
+  });
+
+  knobRefs[oscKey].volume = createKnob(container, {
+    min: 0, max: 100, value: synthState[oscKey].volume,
+    label: 'VOL', unit: '%',
+    onChange: v => { synthState[oscKey].volume = v; },
+  });
+}
+
+function buildFilterKnobs(container) {
+  knobRefs.filter = {};
+
+  knobRefs.filter.cutoff = createKnob(container, {
+    min: 20, max: 20000, value: normToFreq(synthState.filter.cutoff),
+    label: 'CUTOFF', log: true, unit: 'Hz',
+    onChange: v => {
+      synthState.filter.cutoff = freqToNorm(v);
+      if (filter) filter.frequency.setTargetAtTime(v, audioCtx.currentTime, 0.01);
+    },
+  });
+
+  knobRefs.filter.resonance = createKnob(container, {
+    min: 0.01, max: 30, value: synthState.filter.resonance,
+    label: 'RES',
+    onChange: v => {
+      synthState.filter.resonance = v;
+      if (filter) filter.Q.setTargetAtTime(v, audioCtx.currentTime, 0.01);
+    },
+  });
+
+  knobRefs.filter.envAmount = createKnob(container, {
+    min: 0, max: 1, value: synthState.filter.envAmount,
+    label: 'ENV AMT', unit: '%',
+    onChange: v => { synthState.filter.envAmount = v; },
+  });
+}
+
+function buildADSRKnobs(container) {
+  knobRefs.adsr = {};
+
+  knobRefs.adsr.attack = createKnob(container, {
+    min: 0.001, max: 5, value: synthState.adsr.attack,
+    label: 'ATK', log: true, unit: 's',
+    onChange: v => { synthState.adsr.attack = v; },
+  });
+
+  knobRefs.adsr.decay = createKnob(container, {
+    min: 0.001, max: 5, value: synthState.adsr.decay,
+    label: 'DEC', log: true, unit: 's',
+    onChange: v => { synthState.adsr.decay = v; },
+  });
+
+  knobRefs.adsr.sustain = createKnob(container, {
+    min: 0, max: 1, value: synthState.adsr.sustain,
+    label: 'SUS', unit: '%',
+    onChange: v => { synthState.adsr.sustain = v; },
+  });
+
+  knobRefs.adsr.release = createKnob(container, {
+    min: 0.001, max: 10, value: synthState.adsr.release,
+    label: 'REL', log: true, unit: 's',
+    onChange: v => { synthState.adsr.release = v; },
+  });
+}
+
+function buildMasterKnob() {
+  const container = document.getElementById('master-vol-knob');
+  knobRefs.master = createKnob(container, {
+    min: 0, max: 1, value: synthState.master.volume,
+    label: 'MASTER', unit: '%', size: 44,
+    onChange: v => {
+      synthState.master.volume = v;
+      if (masterGain) masterGain.gain.setTargetAtTime(v, audioCtx.currentTime, 0.01);
+    },
+  });
+}
+
+function buildFilterTypes() {
+  const container = document.getElementById('filter-types');
+  ['lowpass', 'highpass', 'bandpass'].forEach(type => {
+    const labels = { lowpass: 'LP', highpass: 'HP', bandpass: 'BP' };
+    const btn = document.createElement('button');
+    btn.className = 'filter-type-btn' + (synthState.filter.type === type ? ' active' : '');
+    btn.textContent = labels[type];
+    btn.addEventListener('click', () => {
+      synthState.filter.type = type;
+      if (filter) filter.type = type;
+      container.querySelectorAll('.filter-type-btn').forEach(b => b.classList.toggle('active', b === btn));
+    });
+    container.appendChild(btn);
+  });
+}
+
+function buildOscToggle(btnId, oscKey) {
+  const btn = document.getElementById(btnId);
+  btn.addEventListener('click', () => {
+    synthState[oscKey].enabled = !synthState[oscKey].enabled;
+    btn.textContent = synthState[oscKey].enabled ? 'ON' : 'OFF';
+    btn.classList.toggle('active', synthState[oscKey].enabled);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// PRESET SYSTEM
+// ═══════════════════════════════════════════════════════════
+let customPresets = {};
+
+function getAllPresets() {
+  return { ...PRESETS, ...customPresets };
+}
+
+function populatePresetSelect() {
+  const sel = document.getElementById('preset-select');
+  sel.innerHTML = '';
+  Object.keys(getAllPresets()).forEach(name => {
+    const opt = document.createElement('option');
+    opt.value = name;
+    opt.textContent = name;
+    sel.appendChild(opt);
+  });
+}
+
+function applyPreset(name) {
+  const preset = getAllPresets()[name];
+  if (!preset) return;
+
+  // Deep copy
+  Object.assign(synthState.osc1, preset.osc1);
+  Object.assign(synthState.osc2, preset.osc2);
+  Object.assign(synthState.filter, preset.filter);
+  Object.assign(synthState.adsr, preset.adsr);
+  Object.assign(synthState.master, preset.master);
+
+  // Update UI: osc toggles
+  ['osc1', 'osc2'].forEach(oscKey => {
+    const btn = document.getElementById(`${oscKey}-toggle`);
+    btn.textContent = synthState[oscKey].enabled ? 'ON' : 'OFF';
+    btn.classList.toggle('active', synthState[oscKey].enabled);
+
+    // waveform buttons
+    const waveRow = document.getElementById(`${oscKey}-waves`);
+    waveRow.querySelectorAll('.wave-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.wave === synthState[oscKey].waveform);
+    });
+
+    // knobs
+    const k = knobRefs[oscKey];
+    k.octave.setValue(synthState[oscKey].octave);
+    k.semi.setValue(synthState[oscKey].semi);
+    k.detune.setValue(synthState[oscKey].detune);
+    k.volume.setValue(synthState[oscKey].volume);
+  });
+
+  // filter type buttons
+  document.getElementById('filter-types').querySelectorAll('.filter-type-btn').forEach(b => {
+    const typeMap = { LP: 'lowpass', HP: 'highpass', BP: 'bandpass' };
+    b.classList.toggle('active', typeMap[b.textContent] === synthState.filter.type);
+  });
+  if (filter) filter.type = synthState.filter.type;
+
+  knobRefs.filter.cutoff.setValue(normToFreq(synthState.filter.cutoff));
+  knobRefs.filter.resonance.setValue(synthState.filter.resonance);
+  knobRefs.filter.envAmount.setValue(synthState.filter.envAmount);
+
+  knobRefs.adsr.attack.setValue(synthState.adsr.attack);
+  knobRefs.adsr.decay.setValue(synthState.adsr.decay);
+  knobRefs.adsr.sustain.setValue(synthState.adsr.sustain);
+  knobRefs.adsr.release.setValue(synthState.adsr.release);
+
+  knobRefs.master.setValue(synthState.master.volume);
+}
+
+function setupPresets() {
+  const saved = localStorage.getItem('synth_custom_presets');
+  if (saved) { try { customPresets = JSON.parse(saved); } catch (e) {} }
+
+  populatePresetSelect();
+
+  const sel = document.getElementById('preset-select');
+  sel.addEventListener('change', () => applyPreset(sel.value));
+
+  document.getElementById('save-preset-btn').addEventListener('click', () => {
+    const name = prompt('Preset name:', sel.value + ' (copy)');
+    if (!name) return;
+    customPresets[name] = {
+      osc1: { ...synthState.osc1 },
+      osc2: { ...synthState.osc2 },
+      filter: { ...synthState.filter },
+      adsr: { ...synthState.adsr },
+      master: { ...synthState.master },
+    };
+    localStorage.setItem('synth_custom_presets', JSON.stringify(customPresets));
+    populatePresetSelect();
+    sel.value = name;
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// KEYBOARD
+// ═══════════════════════════════════════════════════════════
+
+// Notes: C3 (MIDI 48) to B4 (MIDI 71)
+const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const WHITE_INDICES = [0,2,4,5,7,9,11]; // C D E F G A B
+const BLACK_INDICES = [1,3,6,8,10];      // C# D# F# G# A#
+const BLACK_OFFSET  = [1,2,4,5,6];       // position between white keys
+
+const KEY_MAPPING = {
+  'a':48,'w':49,'s':50,'e':51,'d':52,'f':53,'t':54,
+  'g':55,'y':56,'h':57,'u':58,'j':59,'k':60,'o':61,'l':62,';':63,
+};
+
+let activeKeyboardKeys = new Set();
+
+function buildKeyboard() {
+  const kb = document.getElementById('keyboard');
+  kb.innerHTML = '';
+
+  // Inner wrapper: both white (flex) and black (absolute) keys share this as
+  // their coordinate origin, so positions always match regardless of centering.
+  const inner = document.createElement('div');
+  inner.id = 'kb-inner';
+  kb.appendChild(inner);
+
+  const startMidi = 48; // C3
+  const octaves = 2;
+  const totalNotes = octaves * 12;
+  const whiteKeyWidth = 38; // must match CSS .key-white { width }
+  const blackKeyWidth = 24; // must match CSS .key-black { width }
+
+  // White keys — flex items inside inner
+  for (let i = 0; i < totalNotes; i++) {
+    const noteInOctave = i % 12;
+    if (!WHITE_INDICES.includes(noteInOctave)) continue;
+    const midi = startMidi + i;
+    const octaveOffset = Math.floor(i / 12);
+
+    const el = document.createElement('div');
+    el.className = 'key-white';
+    el.dataset.midi = midi;
+
+    const kbKey = Object.entries(KEY_MAPPING).find(([, v]) => v === midi);
+    if (kbKey) {
+      const hint = document.createElement('div');
+      hint.className = 'kb-hint';
+      hint.textContent = kbKey[0].toUpperCase();
+      el.appendChild(hint);
+    }
+    const lbl = document.createElement('div');
+    lbl.className = 'key-label';
+    lbl.textContent = NOTE_NAMES[noteInOctave] + (3 + octaveOffset);
+    el.appendChild(lbl);
+    inner.appendChild(el);
+
+    el.addEventListener('mousedown', (e) => { e.preventDefault(); triggerNote(midi); });
+    el.addEventListener('touchstart', (e) => { e.preventDefault(); triggerNote(midi); }, { passive: false });
+  }
+
+  // Black keys — absolutely positioned inside inner.
+  // Formula: the center of a black key sits at the border between its two
+  // adjacent white keys.  The left neighbor of each black key is the white
+  // key whose index (across all octaves) equals totalWhitesBefore - 1, so
+  // the border is at totalWhitesBefore * whiteKeyWidth.
+  // left = border - blackKeyWidth / 2
+  for (let i = 0; i < totalNotes; i++) {
+    const noteInOctave = i % 12;
+    if (!BLACK_INDICES.includes(noteInOctave)) continue;
+    const midi = startMidi + i;
+    const octaveNum = Math.floor(i / 12);
+
+    // Number of white keys strictly before this black key (global across octaves)
+    const whitesBeforeInOctave = WHITE_INDICES.filter(w => w < noteInOctave).length;
+    const totalWhitesBefore = octaveNum * 7 + whitesBeforeInOctave;
+    const left = totalWhitesBefore * whiteKeyWidth - blackKeyWidth / 2;
+
+    const el = document.createElement('div');
+    el.className = 'key-black';
+    el.dataset.midi = midi;
+    el.style.left = left + 'px';
+
+    const kbKey = Object.entries(KEY_MAPPING).find(([, v]) => v === midi);
+    if (kbKey) {
+      const hint = document.createElement('div');
+      hint.className = 'kb-hint';
+      hint.textContent = kbKey[0].toUpperCase();
+      el.appendChild(hint);
+    }
+    const lbl = document.createElement('div');
+    lbl.className = 'key-label';
+    lbl.textContent = NOTE_NAMES[noteInOctave];
+    el.appendChild(lbl);
+    inner.appendChild(el);
+
+    el.addEventListener('mousedown', (e) => { e.preventDefault(); triggerNote(midi); });
+    el.addEventListener('touchstart', (e) => { e.preventDefault(); triggerNote(midi); }, { passive: false });
+  }
+}
+
+function setKeyActive(midi, active) {
+  const el = document.querySelector(`[data-midi="${midi}"]`);
+  if (el) el.classList.toggle('active', active);
+}
+
+function triggerNote(midi) {
+  setKeyActive(midi, true);
+  noteOn(midi);
+}
+
+function releaseNote(midi) {
+  setKeyActive(midi, false);
+  if (currentMidiNote === midi) noteOff();
+}
+
+// Global mouse-up to release note when mouse leaves key
+let mouseHeldNote = null;
+document.addEventListener('mousedown', (e) => {
+  const key = e.target.closest('[data-midi]');
+  if (key) mouseHeldNote = parseInt(key.dataset.midi);
+});
+document.addEventListener('mouseup', () => {
+  if (mouseHeldNote !== null) {
+    releaseNote(mouseHeldNote);
+    mouseHeldNote = null;
+  }
+});
+document.addEventListener('touchend', () => {
+  if (currentMidiNote !== null) {
+    setKeyActive(currentMidiNote, false);
+    noteOff();
+  }
+});
+
+// Computer keyboard
+document.addEventListener('keydown', (e) => {
+  if (e.repeat) return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  const key = e.key.toLowerCase();
+  const midi = KEY_MAPPING[key];
+  if (midi !== undefined && !activeKeyboardKeys.has(key)) {
+    activeKeyboardKeys.add(key);
+    triggerNote(midi);
+  }
+});
+
+document.addEventListener('keyup', (e) => {
+  const key = e.key.toLowerCase();
+  const midi = KEY_MAPPING[key];
+  if (midi !== undefined) {
+    activeKeyboardKeys.delete(key);
+    releaseNote(midi);
+  }
+});
+
+// ═══════════════════════════════════════════════════════════
+// OSCILLOSCOPE
+// ═══════════════════════════════════════════════════════════
+function startOscilloscope() {
+  const canvas = document.getElementById('scope-canvas');
+  const ctx2d = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width = canvas.offsetWidth * devicePixelRatio;
+    canvas.height = canvas.offsetHeight * devicePixelRatio;
+    ctx2d.scale(devicePixelRatio, devicePixelRatio);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function draw() {
+    const W = canvas.offsetWidth;
+    const H = canvas.offsetHeight;
+    ctx2d.clearRect(0, 0, W, H);
+    ctx2d.fillStyle = '#07070e';
+    ctx2d.fillRect(0, 0, W, H);
+
+    // Grid
+    ctx2d.strokeStyle = '#1a1a2e';
+    ctx2d.lineWidth = 0.5;
+    ctx2d.beginPath();
+    ctx2d.moveTo(0, H / 2);
+    ctx2d.lineTo(W, H / 2);
+    ctx2d.stroke();
+    for (let x = 0; x <= W; x += W / 8) {
+      ctx2d.beginPath(); ctx2d.moveTo(x, 0); ctx2d.lineTo(x, H); ctx2d.stroke();
+    }
+
+    if (!analyser) {
+      requestAnimationFrame(draw);
+      return;
+    }
+
+    const bufLen = analyser.fftSize;
+    const dataArr = new Float32Array(bufLen);
+    analyser.getFloatTimeDomainData(dataArr);
+
+    // Find zero crossing for stable display
+    let start = 0;
+    for (let i = 1; i < bufLen / 2; i++) {
+      if (dataArr[i - 1] < 0 && dataArr[i] >= 0) { start = i; break; }
+    }
+
+    const sliceLen = Math.min(bufLen - start, bufLen / 2);
+
+    ctx2d.lineWidth = 1.5;
+    ctx2d.strokeStyle = '#7c3aed';
+    ctx2d.shadowColor = '#7c3aed';
+    ctx2d.shadowBlur = 4;
+    ctx2d.beginPath();
+
+    for (let i = 0; i < sliceLen; i++) {
+      const x = (i / sliceLen) * W;
+      const y = (0.5 - dataArr[start + i] * 0.45) * H;
+      i === 0 ? ctx2d.moveTo(x, y) : ctx2d.lineTo(x, y);
+    }
+    ctx2d.stroke();
+    ctx2d.shadowBlur = 0;
+
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+}
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+function init() {
+  buildWaveformRow(document.getElementById('osc1-waves'), 'osc1');
+  buildWaveformRow(document.getElementById('osc2-waves'), 'osc2');
+  buildOscKnobs(document.getElementById('osc1-knobs'), 'osc1');
+  buildOscKnobs(document.getElementById('osc2-knobs'), 'osc2');
+  buildFilterTypes();
+  buildFilterKnobs(document.getElementById('filter-knobs'));
+  buildADSRKnobs(document.getElementById('adsr-knobs'));
+  buildMasterKnob();
+  buildOscToggle('osc1-toggle', 'osc1');
+  buildOscToggle('osc2-toggle', 'osc2');
+  setupPresets();
+  buildKeyboard();
+  startOscilloscope();
+
+  document.getElementById('panic-btn').addEventListener('click', panicStop);
+
+  // Apply first preset on load
+  const sel = document.getElementById('preset-select');
+  if (sel.options.length > 0) applyPreset(sel.options[0].value);
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
